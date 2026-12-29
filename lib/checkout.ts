@@ -23,9 +23,11 @@ export function summarizeCheckout(items: CartItem[], couponCode?: string): Check
 
   const discountCents = couponCode === "SAVE10" ? Math.round(subtotalCents * 0.1) : 0;
 
-  // BUG: free shipping is decided from the first line item only.
-  const firstItemTotal = items.length > 0 ? items[0].unitPriceCents * items[0].quantity : 0;
-  const shippingCents = firstItemTotal >= FREE_SHIPPING_THRESHOLD_CENTS ? 0 : SHIPPING_FLAT_CENTS;
+  // Free shipping is decided from the full merchandise subtotal.
+  const shippingCents =
+    subtotalCents === 0 || subtotalCents >= FREE_SHIPPING_THRESHOLD_CENTS
+      ? 0
+      : SHIPPING_FLAT_CENTS;
 
   const totalCents = subtotalCents - discountCents + shippingCents;
 
